@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://documentcloud.adobe.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  
+  <title>Neural Video Restoration and Enhancement - Hippolyte ROUSSEAU</title>
+  
+  
+  
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  
+  
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  
+  
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  
+</head>
+<body>
+
+  
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+ 
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            
+            <h1 class="title is-1 publication-title">Neural Video Restoration and Enhancement</h1>
+            <div class="is-size-5 publication-authors">
+              
+              <span class="author-block">
+                Hippolyte ROUSSEAU<br>
+                <span class="is-size-6 has-text-grey">avec l'aide précieuse d'Anthony BAILLARD</span>
+              </span>
+                  </div>
+
+                  <div class="is-size-5 publication-authors">
+                    
+                    <span class="author-block">Polytechnique / IMAC<br>Spring 2026</span>
+                    
+                  </div>
+
+    
+                
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        
+        <div class="content has-text-justified">
+          
+          <p>
+Améliorer la qualité visuelle de vidéos filmées au smartphone ou fortement compressées reste un défi majeur en post-production : les méthodes traditionnelles peinent souvent à recréer des détails fins sans donner un aspect artificiel à l'image.
+          </p>
+          <p>
+Cette étude compare différentes approches de super-résolution vidéo (VSR), en confrontant les modèles récurrents classiques aux architectures génératives par diffusion plus récentes.
+          </p>
+          <p>
+L'objectif est ensuite d'intégrer le modèle retenu au sein d'un pipeline complet et fonctionnel de post-production.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+ 
+
+<section class="section has-background-grey-lighter">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Le modèle de VSR</h2>
+        <div class="content has-text-justified">
+          <p>
+            La première étape de notre projet consiste à sélectionner le modèle de VSR le plus adapté à notre chaîne de traitement. Pour guider ce choix fondamental, nous avons décidé d'étudier comparativement deux approches aux fonctionnements très différents : BasicVSR++ et SeedVR-2. L'enjeu central de cette comparaison est d'étudier le compromis entre la fidélité stricte au signal d'origine et le niveau de détail perçu à l'écran.
+          </p>
+          <p>
+            BasicVSR++ représente la référence des méthodes de restauration déterministes. Son fonctionnement repose sur une propagation récurrente bidirectionnelle : le réseau analyse les images passées et futures et utilise le flux optique pour aligner les informations temporelles. Ce modèle présente une excellente cohérence d'une trame à l'autre, ce qui permet d'éliminer presque entièrement les effets de scintillement (flickering).
+            <br>
+            De plus, BasicVSR++ reste strictement fidèle aux données de la vidéo source sans inventer d'éléments visuels inexistants, garantissant ainsi l'authenticité du métrage. En contrepartie, sur des sources très dégradées où l'information fine a totalement disparu, il a tendance à produire un rendu lissé ou flou.
+          </p>
+          <p>
+            SeedVR-2, à l'inverse, incarne la nouvelle génération de modèles de fondation génératifs basés sur la diffusion. Contrairement aux approches traditionnelles, il s'appuie sur de vastes connaissances visuelles préalables (priors) pour reconstruire activement les textures manquantes. Nous l'avons sélectionné pour sa capacité remarquable à recréer les micro-détails (pores de la peau, feuillage etc) même face à une forte compression ou à une très basse résolution. Si cette méthode offre un rendu visuel plus net et plus impressionnant pour l'œil humain, elle introduit un risque d'hallucination de détails et nécessite une puissance de calcul bien plus importante.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">BasicVSR++ sur source dégradée</h2>
+    <p class="subtitle has-text-centered is-6 has-text-grey mb-5">
+Comparaison entre la vidéo originale dégradée, le rendu BasicVSR++ brut et le rendu BasicVSR++ avec débruitage préalable    </p>
+
+    
+    <div class="columns is-centered zoom-grid zoom-grid--original">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">1. Originale dégradée</span>
+          
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/compresse_1sec.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">2. Upscale simple</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/compresse_1sec_reds_video.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">3. Denoising puis upscale </span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/compresse_1sec_track3_puis_reds.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden; 
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      
+      
+      .zoom-grid--original:has(.video-zoom-wrapper:hover) video {
+        transform: scale(4); 
+      }
+    </style>
+
+    
+    <script>
+      (function() {
+
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+
+    <div class="columns is-centered">
+      <div class="column is-three-quarters">
+        <p class="subtitle has-text-left" style="margin-top: 1.5rem;">
+Testé sur une source lourdement dégradée et bruitée, BasicVSR++ montre rapidement ses limites. Si le denoising préalable améliore légèrement le rendu, le résultat reste décevant : augmenter le nombre de pixels ne suffit pas à réduire le flou. Incapable de réinventer les micro-textures perdues, le modèle produit une image plus propre mais désespérément molle, sans véritable gain de netteté.        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section has-background-light"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">BasicVSR++ sur source compressée proprement</h2>
+    <p class="subtitle has-text-centered is-6 has-text-grey mb-5">
+      Comparaison entre le rendu précédent,  l'upscale BasicVSR++ de la source compressée par une transformation bicubique propre et la source originale.
+    </p>
+
+    
+    <div class="columns is-centered zoom-grid zoom-grid--bus">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">1. Rendu précédent</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/compresse_1sec_track3_puis_reds_square.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">2. Upscale bicubique BasicVSR++</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/bus_bicubic_vimeo.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">3. Vidéo originale</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/original.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden; 
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      
+      
+      .zoom-grid--bus:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    
+    <script>
+      (function() {
+
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+    <div class="columns is-centered">
+      <div class="column is-three-quarters">
+        <p class="subtitle has-text-left" style="margin-top: 1.5rem;">
+Le résultat est nettement meilleur lorsque la source est issue d'un simple sous-échantillonnage bicubique. Cette efficacité s'explique par les conditions d'entraînement de BasicVSR++ : le modèle a été optimisé spécifiquement pour inverser une interpolation mathématique propre, sans bruit parasite ni compression destructive. Dans ce cadre idéal, l'alignement temporel fonctionne à plein régime et permet de reconstruire des contours plutôt nets et une image proche de la référence originale.      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">L'approche générative : SeedVR-2</h2>
+    <p class="subtitle has-text-centered is-6 has-text-grey mb-5">
+      Comparaison entre une source compressée via WhatsApp, l'upscale via BasicVSR++ et l'upscale via SeedVR-2
+
+    
+    <div class="columns is-centered zoom-grid zoom-grid--whatsapp">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">1. Originale WhatsApp</span>
+          
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/VID-whatsapp.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">2. Upscale BasicVSR++</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/VID-whatsapp-vimeo.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">3. Upscale SeedVR-2</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/VID-SeedVR2.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden; 
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      
+      
+      .zoom-grid--whatsapp:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    
+    <script>
+      (function() {
+
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+    <div class="columns is-centered">
+      <div class="column is-three-quarters">
+        <p class="subtitle has-text-left" style="margin-top: 1.5rem;">
+Sur ce type de dégradation du « monde réel » (vidéo lourdement compressée par l'algorithme de WhatsApp), le fossé entre les deux approches se révèle pleinement. Là où BasicVSR++ se heurte à ses limites habituelles en lissant les artefacts sans pouvoir restituer de piqué, SeedVR-2 démontre toute la puissance de son modèle génératif. En s'appuyant sur ses priors visuels, il reconstruit des micro-textures nettes, redéfinit les contours effacés et redonne un véritable niveau de détail à l'image, là où l'information originale avait été détruite par la compression.    </div>
+  </div>
+</section>
+
+<section class="section has-background-light"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Restauration à résolution constante : impact du nombre de paramètres</h2>
+    <p class="subtitle has-text-centered is-6 has-text-grey mb-5">
+      Comparaison entre une vidéo smartphone (basse lumière), l'output SeedVR-2 3B et l'output SeedVR-2 7B
+    </p>
+
+    
+    <div class="columns is-centered zoom-grid zoom-grid--moi">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">1. Vidéo smartphone</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/moi_original.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">2. SeedVR-2 3B</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/moi_full_seedVR2.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">3. SeedVR-2 7B</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/seedVR7b.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden; 
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      
+      
+      .zoom-grid--moi:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    
+    <script>
+      (function() {
+
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+    <div class="columns is-centered">
+      <div class="column is-three-quarters">
+        <p class="subtitle has-text-left" style="margin-top: 1.5rem;">
+Ce test met en évidence deux éléments intéressants. D'abord, le modèle ne se limite pas à un simple changement d'échelle : appliqué ici à résolution constante (×1), il agit comme un puissant moteur de re-texturation capable de corriger le bruit de capteur et le manque de dynamique d'une captation smartphone en basse lumière. D'autre part, le nombre de paramètres du modèle a logiquement un impact direct sur le rendu. La version 3B (pour 3 milliards de paramètres) produit des détails encore assez grossiers et des textures parfois artificielles (l’aspect des dents en est un bon exemple). En comparaison, la version 7B offre une restitution beaucoup plus fine et nuancée, avec des contours mieux intégrés et un rendu global nettement plus convaincant.    </div>
+  </div>
+</section>
+
+<section class="section"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Tentative d'optimisation hybride : combiner SeedVR-2 et BasicVSR++</h2>
+    <p class="subtitle has-text-centered is-6 has-text-grey mb-5">
+Comparaison entre la sortie SeedVR-2 à basse résolution, le résultat après upscaling via BasicVSR++ et le traitement direct intégralement via SeedVR-2    </p>
+
+    
+    <div class="columns is-centered zoom-grid zoom-grid--moi">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">1. SeedVR-2 basse résolution</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/seed 360.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">2. Hybride BasicVSR++ SeedVR-2</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/seed 360 puis vsr.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">3. SeedVR-2 haute résolution</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/seed 1080.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden; 
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      
+      
+      .zoom-grid--moi:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    
+    <script>
+      (function() {
+
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+    <div class="columns is-centered">
+      <div class="column is-three-quarters">
+        <p class="subtitle has-text-left" style="margin-top: 1.5rem;">
+Face au coût de calcul très élevé de SeedVR-2 7B, nous avons tenté une pipeline hybride : laisser SeedVR-2 restaurer les textures à une résolution intermédiaire, puis confier l'upscaling final à BasicVSR++, beaucoup moins gourmand.
+Le résultat s'avère toutefois décevant. En enchaînant les deux modèles, BasicVSR++ réagit mal aux micro-artefacts générés par la diffusion et produit une image floue et pâteuse. Le traitement direct réalisé intégralement avec SeedVR-2 reste incomparablement plus net et cohérent.
+  </div>
+</section>
+
+<section class="section has-background-grey-lighter">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Workflow ComfyUI</h2>
+        <div class="content has-text-justified">
+          <p>
+À la suite de l'ensemble de ces essais comparatifs, le choix s'est porté sur SeedVR-2 (7B) comme moteur unique puisqu'il s'impose comme le modèle le plus convaincant pour restaurer des textures crédibles et surpasser les limites des approches classiques. Afin de l'exploiter dans des conditions réelles, il a été intégré au cœur d'un workflow modulaire complet sous ComfyUI : la chaîne de traitement prend en charge l'ingestion et la stabilisation de la vidéo en amont, distribue le signal à travers le bloc d'inférence de SeedVR-2, puis applique les étapes de post-traitement, d'ajustement colorimétrique et d'encodage final pour délivrer une vidéo enrichie de bout en bout.          <p>
+
+        </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+
+      
+      <div class="workflow-zoom-wrapper">
+        <img src="static/images/workflow.png" alt="Workflow diagram" class="workflow-zoom-image"/>
+        <div class="workflow-zoom-lens"></div>
+      </div>
+
+      <div class="columns is-centered">
+        <div class="column is-three-quarters">
+          <div class="content has-text-left" style="margin-top: 1.5rem;">
+            <p><strong>Bloc 1 - Video loading :</strong> Chargement de la vidéo avec possibilité d'isoler un extrait précis.</p>
+            <p><strong>Bloc 2 - Stabilisation :</strong> Analyse des mouvements par flux optique pour lisser les tremblements de caméra.</p>
+            <p><strong>Bloc 3 - Modèle VSR (SeedVR-2 7B) :</strong> Cœur du workflow, le modèle synthétise les micro-textures et restaure les détails haute fréquence sur le signal stabilisé.</p>
+            <p><strong>Bloc 4 - Colorimétrie :</strong> Analyse conjointe d'une frame de référence et d'un prompt textuel par un LLM multimodal pour générer les réglages colorimétriques (température, teinte, luminosité, contraste, saturation, gamma) appliqués dynamiquement à la vidéo.</p>
+            <p><strong>Bloc 5 - Post traitement :</strong> Réinjection de grain cinématographique pour redonner du réalisme et compenser le lissage de SeedVR-2.</p>
+            <p><strong>Bloc 6 - Video encoding :</strong> Rendu et encodage final de la vidéo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .workflow-zoom-wrapper {
+      position: relative;
+      overflow: hidden; 
+      border-radius: 6px;
+      cursor: zoom-in;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .workflow-zoom-image {
+      max-width: 100%;
+      display: block;
+    }
+    
+    .workflow-zoom-lens {
+      position: absolute;
+      inset: 0;
+      background-image: url('static/images/workflow.png');
+      background-repeat: no-repeat;
+      background-size: 400% auto; 
+      opacity: 0;
+      pointer-events: none;
+    }
+    .workflow-zoom-wrapper:hover .workflow-zoom-lens {
+      opacity: 1;
+    }
+    .workflow-zoom-wrapper:hover .workflow-zoom-image {
+      opacity: 0;
+    }
+  </style>
+
+  <script>
+    (function() {
+
+      const section = document.currentScript.closest('section');
+
+      document.addEventListener("DOMContentLoaded", function() {
+        const wrapper = section.querySelector('.workflow-zoom-wrapper');
+        const lens = section.querySelector('.workflow-zoom-lens');
+        if (!wrapper || !lens) return;
+
+        wrapper.addEventListener('mousemove', function(e) {
+          const rect = this.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          lens.style.backgroundPosition = `${x}% ${y}%`;
+        });
+      });
+    })();
+  </script>
+</section>
+
+<section class="section"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Comparatif Avant/Après</h2>
+
+    <div class="columns is-centered zoom-grid zoom-grid--source-final">
+
+      
+      <div class="column" style="max-width: 41.67%;">
+        <div class="box p-2 text-center">
+          <span class="tag is-dark is-medium mb-2">1. Vidéo originale</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/12701973_540_960_30fps.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      
+      
+      <div class="column" style="max-width: 43.73%;">
+        <div class="box p-2 text-center">
+          <span class="tag is-primary is-medium mb-2">2. Pipeline complet (Bordures apparentes)</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/final.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden;
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      .zoom-grid--source-final:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    <script>
+      (function() {
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+
+  </div>
+</section>
+
+<section class="section"> 
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Exemples d'étalonnage</h2>
+
+    <div class="columns is-centered zoom-grid zoom-grid--colo">
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">Exemple 1</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/colo2.mp4" type="video/mp4">
+            </video>
+          </div>
+          <p class="video-prompt">Donne un look teal and orange cinématographique : pousse les tons sombres et les arrière-plans vers le cyan froid, tout en isolant et réchauffant les teintes de peau vers un doré naturel.</p>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">Exemple 2</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/colo1.mp4" type="video/mp4">
+            </video>
+          </div>
+          <p class="video-prompt">Donne un look bleach bypass cinématographique : désaturation globale prononcée, contraste très agressif sur les tons moyens, hautes lumières argentées et noirs denses et durs.</p>
+        </div>
+      </div>
+
+      
+      <div class="column is-4">
+        <div class="box p-2 text-center">
+          <span class="tag is-info is-medium mb-2">Exemple 3</span>
+          <div class="video-zoom-wrapper">
+            <video class="sync-video" muted playsinline style="width: 100%; border-radius: 6px;">
+              <source src="static/videos/colo3.mp4" type="video/mp4">
+            </video>
+          </div>
+          <p class="video-prompt">Donne un aspect de vieille pellicule photo jaunie et délavée des années 70.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <style>
+      .video-zoom-wrapper {
+        overflow: hidden;
+        border-radius: 6px;
+        cursor: zoom-in;
+        display: block;
+      }
+      .zoom-grid video {
+        transition: transform 0.05s ease-out;
+        transform-origin: center center;
+        will-change: transform;
+        display: block;
+      }
+      .video-prompt {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #4a4a4a;
+        font-style: italic;
+        text-align: left;
+      }
+      .zoom-grid--colo:has(.video-zoom-wrapper:hover) video {
+        transform: scale(2.5); 
+      }
+    </style>
+
+    <script>
+      (function() {
+        const section = document.currentScript.closest('section');
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const wrappers = section.querySelectorAll('.video-zoom-wrapper');
+          const allVideos = section.querySelectorAll('.zoom-grid video');
+
+          wrappers.forEach(wrapper => {
+            wrapper.addEventListener('mousemove', function(e) {
+              const rect = this.getBoundingClientRect();
+              const x = ((e.clientX - rect.left) / rect.width) * 100;
+              const y = ((e.clientY - rect.top) / rect.height) * 100;
+              allVideos.forEach(video => {
+                video.style.transformOrigin = `${x}% ${y}%`;
+              });
+            });
+          });
+
+          const syncVideos = Array.from(section.querySelectorAll('.sync-video'));
+          if (syncVideos.length > 1) {
+            const master = syncVideos[0];
+            const DRIFT_TOLERANCE = 0.08;
+
+            function restartAllTogether() {
+              syncVideos.forEach(video => {
+                video.currentTime = 0;
+                video.play().catch(() => {});
+              });
+            }
+
+            master.addEventListener('ended', restartAllTogether);
+
+            setInterval(function() {
+              if (master.paused || master.seeking) return;
+              syncVideos.forEach(video => {
+                if (video === master || video.seeking) return;
+                const drift = video.currentTime - master.currentTime;
+                if (Math.abs(drift) > DRIFT_TOLERANCE) {
+                  video.currentTime = master.currentTime;
+                }
+              });
+            }, 500);
+
+            wrappers.forEach(wrapper => {
+              wrapper.addEventListener('click', function() {
+                const anyPlaying = syncVideos.some(video => !video.paused);
+                syncVideos.forEach(video => {
+                  if (anyPlaying) video.pause();
+                  else video.play().catch(() => {});
+                });
+              });
+            });
+          }
+        });
+      })();
+    </script>
+
+  </div>
+</section>
+
+<section class="section has-background-grey-lighter">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Conclusion</h2>
+        <div class="content has-text-justified">
+          <p>
+            Ce projet illustre l'évolution de la VSR, qui passe des méthodes traditionnelles d'upscaling aux modèles d'IA générative. Là où des approches classiques comme BasicVSR++ se contentent de lisser l'image sans recréer de matière, SeedVR-2 parvient à reconstruire des détails et des textures naturelles effacés par la compression ou tout simplement inaccessibles au capteur lors de la prise de vue (notamment en basse lumière).
+          </p>
+          <p>
+            Intégré dans un workflow modulaire sous ComfyUI, où le modèle est d'abord guidé par une stabilisation par flux optique pour éviter les tremblements, puis complété par un étalonnage colorimétrique et la réintroduction de grain cinématographique, ce pipeline démontre qu'il est désormais possible d'automatiser à la fois l'upscaling/restauration technique et la direction artistique d'une vidéo. Le temps de calcul et la mémoire nécessaire restent cependant des freins importants à une utilisation quotidienne.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  
+
+    
+
+  </body>
+  </html>
